@@ -1,0 +1,89 @@
+  </label>
+      
+      <button onclick="uploadFile('compressFile','/compress')"
+              class="mt-6 w-full bg-gradient-to-r from-teal-400 via-cyan-400 to-blue-400 text-white py-3 rounded-full font-semibold shadow-md hover:scale-105 hover:shadow-lg transition-transform duration-300">
+        Compress
+      </button>
+    </div>
+
+    <!-- Decompress Card -->
+    <div class="bg-white/20 backdrop-blur-lg rounded-3xl shadow-lg p-8 flex flex-col items-center transition-transform transform hover:scale-105 duration-300 hover:shadow-2xl">
+      <svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12 mb-4 text-blue-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8v1a1 1 0 001 1h3m10 0h3a1 1 0 001-1V8M12 12v8m0 0l-3-3m3 3l3-3M12 4v8m0 0L9 9m3 3l3-3"/>
+      </svg>
+      <h2 class="text-2xl font-bold text-gray-900 mb-4">Decompress File</h2>
+      <p class="text-gray-700 text-sm mb-6 text-center">Select a compressed file to restore its original content.</p>
+      
+      <input type="file" id="decompressFile" class="hidden">
+      <label for="decompressFile" id="decompressLabel"
+             class="w-full py-3 px-5 border-2 border-dashed border-gray-400 rounded-xl text-center text-gray-800 cursor-pointer hover:bg-white/30 transition-colors duration-300">
+        Choose a file...
+      </label>
+      
+      <button onclick="uploadFile('decompressFile','/decompress')"
+              class="mt-6 w-full bg-gradient-to-r from-teal-400 via-cyan-400 to-blue-400 text-white py-3 rounded-full font-semibold shadow-md hover:scale-105 hover:shadow-lg transition-transform duration-300">
+        Decompress
+      </button>
+    </div>
+
+  </div>
+
+  <!-- File Stats -->
+  <div id="fileStats" class="mt-10 w-full max-w-5xl bg-white/20 backdrop-blur-lg rounded-2xl shadow-lg p-6 text-gray-900 hidden">
+    <h3 class="text-2xl font-bold mb-4">File Details</h3>
+    <p id="originalSize">Original file size: </p>
+    <p id="compressedSize">Compressed file size: </p>
+    <p id="decompressedSize">Decompressed file size: </p>
+    <p id="compressionRatio">Compression ratio: </p>
+  </div>
+
+  <!-- Script -->
+  <script>
+    const compressInput = document.getElementById('compressFile');
+    const decompressInput = document.getElementById('decompressFile');
+    const compressLabel = document.getElementById('compressLabel');
+    const decompressLabel = document.getElementById('decompressLabel');
+
+    compressInput.addEventListener('change', e => {
+      compressLabel.textContent = e.target.files[0]?.name || "Choose a file...";
+    });
+
+    decompressInput.addEventListener('change', e => {
+      decompressLabel.textContent = e.target.files[0]?.name || "Choose a file...";
+    });
+
+    async function uploadFile(inputId, url) {
+      const file = document.getElementById(inputId).files[0];
+      if(!file) return alert("Please select a file first!");
+
+      const formData = new FormData();
+      formData.append("file", file);
+
+      const response = await fetch(url, { method: 'POST', body: formData });
+
+      if(response.ok){
+        const data = await response.json();
+
+        // Show stats
+        document.getElementById('fileStats').classList.remove('hidden');
+        document.getElementById('originalSize').textContent = `Original file size: ${data.original} bytes`;
+        document.getElementById('compressedSize').textContent = `Compressed file size: ${data.compressed} bytes`;
+        document.getElementById('decompressedSize').textContent = `Decompressed file size: ${data.decompressed} bytes`;
+        document.getElementById('compressionRatio').textContent = `Compression ratio: ${data.ratio} %`;
+      } else {
+        alert("Operation failed!");
+      }
+    }
+  </script>
+
+</body>
+</html>
+Key Points:
+
+Server now returns JSON with file sizes and ratio.
+
+JS dynamically updates a stats card on the page.
+
+Tailwind UI matches your professional gradient and blurred card style.
+
+If you want, I can add a smooth animated counter for the file sizes so it cou

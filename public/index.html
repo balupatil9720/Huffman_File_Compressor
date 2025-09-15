@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Huffman Compression</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="min-h-screen bg-gradient-to-tr from-slate-800 via-indigo-900 to-purple-900 flex flex-col items-center justify-start py-12 px-4">
+
+  <!-- Header -->
+  <header class="w-full max-w-4xl text-center mb-12">
+    <h1 class="text-5xl font-extrabold text-white mb-4 drop-shadow-lg">Huffman File Compression</h1>
+    <p class="text-gray-300 text-lg">Compress and decompress files efficiently and securely.</p>
+  </header>
+
+  <!-- Cards Container -->
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-10 w-full max-w-5xl">
+
+    <!-- Compress Card -->
+    <div class="bg-white/10 backdrop-blur-lg rounded-3xl shadow-lg p-8 flex flex-col items-center transition-transform transform hover:scale-105 duration-300 hover:shadow-2xl">
+      <svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12 mb-4 text-indigo-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a1 1 0 001 1h3m10 0h3a1 1 0 001-1v-1M12 12v8m0 0l-3-3m3 3l3-3M12 4v8m0 0L9 9m3 3l3-3"/>
+      </svg>
+      <h2 class="text-2xl font-bold text-white mb-4">Compress File</h2>
+      <p class="text-gray-300 text-sm mb-6 text-center">Select a file to compress using Huffman algorithm.</p>
+      
+      <input type="file" id="compressFile" class="hidden">
+      <label for="compressFile" id="compressLabel"
+             class="w-full py-3 px-5 border-2 border-dashed border-white/50 rounded-xl text-center text-white/90 cursor-pointer hover:bg-white/20 transition-colors duration-300">
+        Choose a file...
+      </label>
+      
+      <button onclick="uploadFile('compressFile','/compress')"
+              class="mt-6 w-full bg-gradient-to-r from-indigo-600 via-indigo-500 to-purple-600 text-white py-3 rounded-full font-semibold shadow-lg hover:scale-105 hover:shadow-xl transition-transform duration-300">
+        Compress
+      </button>
+    </div>
+
+    <!-- Decompress Card -->
+    <div class="bg-white/10 backdrop-blur-lg rounded-3xl shadow-lg p-8 flex flex-col items-center transition-transform transform hover:scale-105 duration-300 hover:shadow-2xl">
+      <svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12 mb-4 text-purple-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8v1a1 1 0 001 1h3m10 0h3a1 1 0 001-1V8M12 12v8m0 0l-3-3m3 3l3-3M12 4v8m0 0L9 9m3 3l3-3"/>
+      </svg>
+      <h2 class="text-2xl font-bold text-white mb-4">Decompress File</h2>
+      <p class="text-gray-300 text-sm mb-6 text-center">Select a compressed file to restore its original content.</p>
+      
+      <input type="file" id="decompressFile" class="hidden">
+      <label for="decompressFile" id="decompressLabel"
+             class="w-full py-3 px-5 border-2 border-dashed border-white/50 rounded-xl text-center text-white/90 cursor-pointer hover:bg-white/20 transition-colors duration-300">
+        Choose a file...
+      </label>
+      
+      <button onclick="uploadFile('decompressFile','/decompress')"
+              class="mt-6 w-full bg-gradient-to-r from-indigo-600 via-indigo-500 to-purple-600 text-white py-3 rounded-full font-semibold shadow-lg hover:scale-105 hover:shadow-xl transition-transform duration-300">
+        Decompress
+      </button>
+    </div>
+
+  </div>
+
+  <!-- Script -->
+  <script>
+    const compressInput = document.getElementById('compressFile');
+    const decompressInput = document.getElementById('decompressFile');
+    const compressLabel = document.getElementById('compressLabel');
+    const decompressLabel = document.getElementById('decompressLabel');
+
+    compressInput.addEventListener('change', e => {
+      compressLabel.textContent = e.target.files[0]?.name || "Choose a file...";
+    });
+
+    decompressInput.addEventListener('change', e => {
+      decompressLabel.textContent = e.target.files[0]?.name || "Choose a file...";
+    });
+
+    async function uploadFile(inputId, url) {
+      const file = document.getElementById(inputId).files[0];
+      if(!file) return alert("Please select a file first!");
+      const formData = new FormData();
+      formData.append("file", file);
+
+      const response = await fetch(url, { method: 'POST', body: formData });
+      if(response.ok){
+        const blob = await response.blob();
+        const filename = response.headers.get('Content-Disposition')?.split('filename=')[1] || "file";
+        const link = document.createElement('a');
+        link.href = window.URL.createObjectURL(blob);
+        link.download = filename;
+        link.click();
+      } else {
+        alert("Operation failed!");
+      }
+    }
+  </script>
+
+</body>
+</html>

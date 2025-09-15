@@ -1,0 +1,26 @@
+aet
+ etmaet
+heaetmaet
+ etmaeeoehee aeeodm r
+ aeeoe eadereoe et
+ euhen eeod
+ eeod ee eoe et
+ eeoe eprereoe eeod
+eneaeod
+ eeoe eeoeseeaeoe et
+ eeoe eaehhoe eeodm  hiaet
+ eeoe ephemaeeoe eucehod
+ et
+Hertmaeeodmaea
+eiaet
+ etmaeufemaet
+ eat
+maet
+ euaertmaetmaeeoeeseaeod
+ eeoe eeoinoecodmaet
+ et
+ erhe tmaetmaeeod
+ ep eaetmaet
+ etmaeeohiHello, this is a sample text file for testing Huffman compression and decompression.
+It contains multiple lines, punctuation, and repeated characters to ensure compression works.
+Good luck!

@@ -1,0 +1,206 @@
+s || !req.files.file) return res.status(400).send("No file uploaded");
+
+  const inputFile = path.join(uploadsDir, req.files.file.name);
+  const outputFile = inputFile + "-compressed.bin";
+
+  req.files.file.mv(inputFile, (err) => {
+    if (err) return res.status(500).send(err);
+
+    const compressExe = path.join(__dirname, "cpp", "compress.exe");
+    runExecutable(compressExe, inputFile, outputFile, (err) => {
+      if (err) return res.status(500).send("Compression failed: " + err);
+
+      const originalSize = getFileSize(inputFile);
+      const compressedSize = getFileSize(outputFile);
+      const ratio = ((compressedSize / originalSize) * 100).toFixed(2);
+
+      res.json({
+        original: originalSize,
+        compressed: compressedSize,
+        decompressed: originalSize, // for compress, decompressed size is same as original
+        ratio
+      });
+    });
+  });
+});
+
+app.post("/decompress", (req, res) => {
+  if (!req.files || !req.files.file) return res.status(400).send("No file uploaded");
+
+  const inputFile = path.join(uploadsDir, req.files.file.name);
+  const outputFile = inputFile.replace("-compressed.bin", "-decompressed.txt");
+
+  req.files.file.mv(inputFile, (err) => {
+    if (err) return res.status(500).send(err);
+
+    const decompressExe = path.join(__dirname, "cpp", "decompress.exe");
+    runExecutable(decompressExe, inputFile, outputFile, (err) => {
+      if (err) return res.status(500).send("Decompression failed: " + err);
+
+      const compressedSize = getFileSize(inputFile);
+      const decompressedSize = getFileSize(outputFile);
+
+      res.json({
+        original: compressedSize,
+        compressed: compressedSize,
+        decompressed: decompressedSize,
+        ratio: ((compressedSize / decompressedSize) * 100).toFixed(2)
+      });
+    });
+  });
+});
+2️⃣ Add a container in HTML to display stats
+Add this below your cards container:
+
+html
+Copy code
+<!-- File Stats -->
+<div id="fileStats" class="mt-10 w-full max-w-5xl bg-white/20 backdrop-blur-lg rounded-2xl shadow-lg p-6 text-gray-900 hidden">
+  <h3 class="text-2xl font-bold mb-4">File Details</h3>
+  <p id="originalSize">Original file size: </p>
+  <p id="compressedSize">Compressed file size: </p>
+  <p id="decompressedSize">Decompressed file size: </p>
+  <p id="compressionRatio">Compression ratio: </p>
+</div>
+3️⃣ Modify your uploadFile JS function
+Now, instead of directly downloading the file, you can display stats:
+
+js
+Copy code
+async function uploadFile(inputId, url) {
+  const file = document.getElementById(inputId).files[0];
+  if(!file) return alert("Please select a file first!");
+  
+  const formData = new FormData();
+  formData.append("file", file);
+
+  const response = await fetch(url, { method: 'POST', body: formData });
+
+  if(response.ok){
+    const data = await response.json();
+
+    // Show stats
+    document.getElementById('fileStats').classList.remove('hidden');
+    document.getElementById('originalSize').textContent = `Original file size: ${data.original} bytes`;
+    document.getElementById('compressedSize').textContent = `Compressed file size: ${data.compressed} bytes`;
+    document.getElementById('decompressedSize').textContent = `Decompressed file size: ${data.decompressed} bytes`;
+    document.getElementById('compressionRatio').textContent = `Compression ratio: ${data.ratio} %`;
+  } else {
+    alert("Operation failed!");
+  }
+}
+✅ What this does:
+
+Sends the file to the server.
+
+Server runs the compression/decompression, calculates file sizes.
+
+Server returns JSON with stats.
+
+JS updates the stats container and shows it on the page.
+
+If you want, I can update your Tailwind UI to show the stats card with a sleek gradient and animated numbers, making it look very professional.
+
+Do you want me to do that?
+
+
+
+
+
+
+
+You said:
+ give me updated codes
+
+
+ChatGPT said:
+Absolutely! I’ve updated your server and client code so that after compressing or decompressing a file, it will display the file stats dynamically on your webpage using your Tailwind UI.
+
+1️⃣ Server (server.js)
+js
+Copy code
+const express = require("express");
+const fileUpload = require("express-fileupload");
+const { exec } = require("child_process");
+const path = require("path");
+const fs = require("fs");
+
+const app = express();
+const PORT = 3000;
+
+// Serve static files (HTML/CSS)
+app.use(express.static(path.join(__dirname, "public")));
+
+// Ensure uploads and temp folders exist
+const uploadsDir = path.join(__dirname, "uploads");
+const tmpDir = path.join(__dirname, "tmp");
+if (!fs.existsSync(uploadsDir)) fs.mkdirSync(uploadsDir);
+if (!fs.existsSync(tmpDir)) fs.mkdirSync(tmpDir);
+
+// Configure file upload
+app.use(fileUpload({
+  limits: { fileSize: 50 * 1024 * 1024 },
+  useTempFiles: true,
+  tempFileDir: tmpDir
+}));
+
+// Helper to run C++ executables
+function runExecutable(exePath, inputFile, outputFile, callback) {
+  exec(`"${exePath}" "${inputFile}" "${outputFile}"`, (error, stdout, stderr) => {
+    if (error) return callback(stderr || error.message);
+    callback(null);
+  });
+}
+
+const getFileSize = (filePath) => fs.existsSync(filePath) ? fs.statSync(filePath).size : 0;
+
+// Compress route
+app.post("/compress", (req, res) => {
+  if (!req.files || !req.files.file) return res.status(400).send("No file uploaded");
+
+  const inputFile = path.join(uploadsDir, req.files.file.name);
+  const outputFile = inputFile + "-compressed.bin";
+
+  req.files.file.mv(inputFile, (err) => {
+    if (err) return res.status(500).send(err);
+
+    const compressExe = path.join(__dirname, "cpp", "compress.exe");
+    runExecutable(compressExe, inputFile, outputFile, (err) => {
+      if (err) return res.status(500).send("Compression failed: " + err);
+
+      const originalSize = getFileSize(inputFile);
+      const compressedSize = getFileSize(outputFile);
+      const ratio = ((compressedSize / originalSize) * 100).toFixed(2);
+
+      res.json({
+        original: originalSize,
+        compressed: compressedSize,
+        decompressed: originalSize,
+        ratio
+      });
+    });
+  });
+});
+
+// Decompress route
+app.post("/decompress", (req, res) => {
+  if (!req.files || !req.files.file) return res.status(400).send("No file uploaded");
+
+  const inputFile = path.join(uploadsDir, req.files.file.name);
+  const outputFile = inputFile.replace("-compressed.bin", "-decompressed.txt");
+
+  req.files.file.mv(inputFile, (err) => {
+    if (err) return res.status(500).send(err);
+
+    const decompressExe = path.join(__dirname, "cpp", "decompress.exe");
+    runExecutable(decompressExe, inputFile, outputFile, (err) => {
+      if (err) return res.status(500).send("Decompression failed: " + err);
+
+      const compressedSize = getFileSize(inputFile);
+      const decompressedSize = getFileSize(outputFile);
+      const ratio = ((compressedSize / decompressedSize) * 100).toFixed(2);
+
+      res.json({
+        original: compressedSize,
+        compressed: compressedSize,
+        decompresse

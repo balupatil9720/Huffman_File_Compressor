@@ -1,0 +1,3 @@
+Hello, this is a sample text file for testing Huffman compression and decompression.
+It contains multiple lines, punctuation, and repeated characters to ensure compression works.
+Good luck!
